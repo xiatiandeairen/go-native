@@ -1,0 +1,390 @@
+<title>Go Native</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 一列阅读宽度 + 顶部分区标签；概览先给检查点结论，再给趋势和四项 */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #18202c; --muted: #5a6474; --line: #dde2ea;
+  --accent: #2f5bd3; --accent-soft: #e6ecfb;
+  --good: #1f8a5b; --warn: #b26a00; --crit: #c23b3b;
+  --band-b2: #eef1f6; --band-c1: #e7eefb; --band-c2: #e2f2ea;
+  --f-display: "Literata", Georgia, "Songti SC", serif;
+  --f-body: "IBM Plex Sans", -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141b; --surface: #161d27; --ink: #e5eaf1; --muted: #98a3b3; --line: #283241;
+  --accent: #7ea2ff; --accent-soft: #1e2a44; --good: #4cc38a; --warn: #e3a341; --crit: #f07575;
+  --band-b2: #1a212c; --band-c1: #1b2539; --band-c2: #17302a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #161d27; --ink: #e5eaf1; --muted: #98a3b3; --line: #283241;
+  --accent: #7ea2ff; --accent-soft: #1e2a44; --good: #4cc38a; --warn: #e3a341; --crit: #f07575;
+  --band-b2: #1a212c; --band-c1: #1b2539; --band-c2: #17302a; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); margin: 0; }
+[hidden] { display: none !important; } /* 本地打开没有发布时的 reset，这里补上 */
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font: 600 28px/1.2 var(--f-display); margin: 0; letter-spacing: -0.01em; }
+h2 { font: 600 19px/1.3 var(--f-display); margin: 0 0 12px; text-wrap: balance; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+nav.tabs { display: flex; gap: 4px; margin: 18px 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+nav.tabs a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section.view { display: grid; gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.verdict { display: grid; gap: 6px; }
+.verdict .big { font: 600 22px/1.3 var(--f-display); }
+.pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.pill.good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.pill.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.pill.idle { color: var(--muted); background: var(--bg); border: 1px solid var(--line); }
+.skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.skill { display: grid; gap: 2px; }
+.skill .name { font-size: 12.5px; color: var(--muted); letter-spacing: .04em; }
+.skill .lv { font: 600 24px/1.2 var(--f-display); }
+.skill .lv .ef { font: 400 13px var(--f-mono); color: var(--muted); margin-left: 6px; }
+.chart { width: 100%; height: auto; display: block; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+.list { display: grid; gap: 10px; }
+details.lesson { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details.lesson summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; list-style: none; }
+details.lesson summary::-webkit-details-marker { display: none; }
+.chip { font-size: 12px; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.lesson .body { display: grid; gap: 12px; margin-top: 12px; }
+.lesson .label { font-size: 12px; color: var(--muted); letter-spacing: .04em; margin-bottom: 2px; }
+.answer { white-space: pre-wrap; font-family: var(--f-display); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.fb { display: grid; gap: 8px; }
+.fb .row { display: grid; gap: 2px; border-left: 2px solid var(--line); padding-left: 10px; }
+.said { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--crit); }
+.better { font-family: var(--f-display); font-weight: 600; }
+a { color: var(--accent); }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.toolbar input[type=search] { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+button, .btn { font: 500 14px var(--f-body); padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+.phrase { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.phrase:last-child { border-bottom: 0; }
+.dots { display: inline-flex; gap: 3px; align-items: center; }
+.dots b { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots b.on { background: var(--good); }
+textarea, select { width: 100%; box-sizing: border-box; font: 16px/1.5 var(--f-display); padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+select { font-family: var(--f-body); font-size: 15px; }
+.prompt { font: 600 18px/1.4 var(--f-display); }
+.note { font-size: 13px; color: var(--muted); }
+.result { display: grid; gap: 6px; background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.empty { color: var(--muted); padding: 8px 0; }
+@media (prefers-reduced-motion: no-preference) { details.lesson[open] .body { animation: fade .18s ease-out; } @keyframes fade { from { opacity: .4 } to { opacity: 1 } } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Go Native</h1>
+    <span class="muted small" id="built"></span>
+  </header>
+  <nav class="tabs" aria-label="分区">
+    <a href="#overview" data-view="overview">概览</a>
+    <a href="#lessons" data-view="lessons">课程</a>
+    <a href="#phrases" data-view="phrases">表达本</a>
+    <a href="#practice" data-view="practice" id="tab-practice" hidden>练习</a>
+  </nav>
+
+  <section class="view" id="view-overview">
+    <div class="panel verdict" id="checkpoint"></div>
+    <div class="panel">
+      <h2>EF SET 趋势</h2>
+      <div id="trend"></div>
+    </div>
+    <div class="panel">
+      <h2>四项水平</h2>
+      <div class="skills" id="skills"></div>
+    </div>
+    <div class="panel" id="week"></div>
+  </section>
+
+  <section class="view" id="view-lessons" hidden>
+    <div class="list" id="lesson-list"></div>
+  </section>
+
+  <section class="view" id="view-phrases" hidden>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="搜索表达、原句或原因" aria-label="搜索表达本">
+      <button type="button" data-f="due" aria-pressed="true">到期</button>
+      <button type="button" data-f="learning" aria-pressed="false">学习中</button>
+      <button type="button" data-f="mastered" aria-pressed="false">已掌握</button>
+      <button type="button" data-f="all" aria-pressed="false">全部</button>
+    </div>
+    <div class="panel" id="phrase-list"></div>
+  </section>
+
+  <section class="view" id="view-practice" hidden>
+    <p class="note" id="practice-note">结果先存进收件箱，下次运行 /go-native 时合并进记录。</p>
+    <div class="panel" id="review"><h2>Phrase review</h2><div id="review-body" class="list"></div></div>
+    <div class="panel" id="speak">
+      <h2>Speaking</h2>
+      <div class="list">
+        <label class="note" for="scene">Scenario</label>
+        <select id="scene"></select>
+        <div class="toolbar">
+          <button type="button" id="mic" hidden>Start speaking</button>
+          <span class="note" id="mic-state"></span>
+        </div>
+        <textarea id="transcript" rows="6" placeholder="Speak with the mic, or type what you would say."></textarea>
+        <div class="toolbar"><button type="button" class="primary" id="speak-check">Get feedback</button></div>
+        <div id="speak-result"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const SKILL_ZH = { listening: "听", reading: "读", writing: "写", speaking: "说" };
+const SCENES = [
+  "Daily standup: explain yesterday's blocker and what you will do today (about 90 seconds).",
+  "Tell a product manager why a feature needs one more week, and what you can ship now.",
+  "Small talk: tell a colleague about your weekend.",
+  "Present a technical decision to the team and the trade-off you accepted.",
+  "Decline a request politely and offer an alternative.",
+  "Ask clarifying questions about a vague bug report."
+];
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+};
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+function renderOverview() {
+  const st = DATA.status;
+  $("#built").textContent = `更新于 ${DATA.built.replace("T", " ")}`;
+  const cp = $("#checkpoint");
+  const c1 = st.c1, two = c1.last_two;
+  const state = c1.stable ? ["good", "已稳定 C1"] : two.length < 2 ? ["idle", "数据不足"] : ["warn", "未稳定"];
+  const c2 = st.c2.stable ? "，C2 也已稳定" : "";
+  cp.append(
+    el("div", { class: "small muted", text: `一月检查点 · ${st.checkpoint_c1 || "未设"} 前不同日子两次 EF SET ≥ 61` }),
+    el("div", { class: "big" }, el("span", { class: `pill ${state[0]}`, text: state[1] }), " ",
+      two.length ? `最近两次 ${two.map((e) => `${e.overall}（${e.date}）`).join("、")}${c2}` : "还没有两次 EF SET 成绩"),
+    el("div", { class: "small muted", text: (st.gap_to_c1 ? `离稳定 C1 还差 ${st.gap_to_c1} 分。` : "") +
+      `稳定 C2 目标 ${st.target_c2 || "未设"}（两次 ≥ 71）。` + (st.efset_due ? " 距上次 EF SET 已满两周，可以再考一次。" : "") })
+  );
+  renderTrend(st.efset);
+  const sk = $("#skills");
+  for (const s of ["listening", "reading", "writing", "speaking"]) {
+    const v = st.levels[s];
+    sk.append(el("div", { class: "skill" },
+      el("span", { class: "name", text: `${SKILL_ZH[s]} · ${s}` }),
+      el("span", { class: "lv" }, v ? v.label : "—", v ? el("span", { class: "ef", text: `≈EF ${v.ef}` }) : null),
+      el("span", { class: "small muted", text: v ? `${v.source} · ${v.date}` : "待摸底" }),
+      el("span", { class: "small muted mono", text: `本周 ${st.week.minutes[s]} 分钟` })));
+  }
+  const nx = st.next;
+  const wk = $("#week");
+  wk.append(el("h2", { text: "本周" }),
+    el("p", { text: `练习 ${st.week.lessons} 节，共 ${st.week.total_minutes} 分钟。表达本 ${st.phrases.total} 条，今天到期 ${st.phrases.due_today} 条，已掌握 ${st.phrases.mastered} 条。` }),
+    el("p", { class: "muted", text: nx.skill === "baseline" ? `下一节：先摸底（缺 ${nx.missing.map((m) => SKILL_ZH[m]).join("、")}）。` : `下一节练「${SKILL_ZH[nx.skill]}」：${nx.reason}。` }));
+}
+
+function renderTrend(rows) {
+  const box = $("#trend");
+  if (rows.length < 2) { box.append(el("p", { class: "empty", text: "考两次 EF SET 后这里出现趋势线。" })); return; }
+  const W = 720, H = 260, L = 40, R = 16, T = 12, B = 30, lo = 40, hi = 90;
+  const t = (d) => Date.parse(d), t0 = t(rows[0].date), t1 = t(rows[rows.length - 1].date) || t0 + 1;
+  const X = (d) => L + (t1 === t0 ? 0.5 : (t(d) - t0) / (t1 - t0)) * (W - L - R);
+  const Y = (v) => T + (1 - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (H - T - B);
+  const ns = "http://www.w3.org/2000/svg";
+  const s = (tag, a) => { const n = document.createElementNS(ns, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": "EF SET 成绩趋势" });
+  const bands = [["B2", 51, 61, "--band-b2"], ["C1", 61, 71, "--band-c1"], ["C2", 71, hi, "--band-c2"]];
+  for (const [name, a, b, c] of bands) {
+    svg.append(s("rect", { x: L, y: Y(b), width: W - L - R, height: Y(a) - Y(b), fill: `var(${c})` }));
+    const tx = s("text", { x: W - R - 6, y: Y(b) + 14, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); tx.textContent = name; svg.append(tx);
+  }
+  for (const v of [50, 61, 71, 80, 90]) {
+    svg.append(s("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1 }));
+    const tx = s("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); tx.textContent = v; svg.append(tx);
+  }
+  const series = [["overall", "var(--accent)", 2.5], ["reading", "var(--good)", 1.5], ["listening", "var(--warn)", 1.5]];
+  for (const [k, c, w] of series) {
+    const pts = rows.filter((r) => typeof r[k] === "number");
+    if (!pts.length) continue;
+    svg.append(s("polyline", { points: pts.map((r) => `${X(r.date)},${Y(r[k])}`).join(" "), fill: "none", stroke: c, "stroke-width": w, "stroke-linejoin": "round" }));
+    pts.forEach((r, i) => svg.append(s("circle", { cx: X(r.date), cy: Y(r[k]), r: k === "overall" && i === pts.length - 1 ? 4.5 : 3, fill: c })));
+  }
+  const first = s("text", { x: L, y: H - 8, fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); first.textContent = rows[0].date; svg.append(first);
+  const last = s("text", { x: W - R, y: H - 8, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); last.textContent = rows[rows.length - 1].date; svg.append(last);
+  box.append(svg, el("div", { class: "legend" },
+    el("span", {}, el("i", { style: "background:var(--accent)" }), "总分"),
+    el("span", {}, el("i", { style: "background:var(--good)" }), "阅读"),
+    el("span", {}, el("i", { style: "background:var(--warn)" }), "听力")));
+}
+
+function renderLessons() {
+  const box = $("#lesson-list");
+  if (!DATA.lessons.length) { box.append(el("p", { class: "empty", text: "还没有课程记录。运行 /go-native 上第一节课。" })); return; }
+  for (const e of DATA.lessons) {
+    const body = el("div", { class: "body" });
+    if (e.source && e.source.url) {
+      const range = e.source.start != null ? ` · ${fmtTime(e.source.start)}–${fmtTime(e.source.end ?? e.source.start)}` : "";
+      body.append(el("div", {}, el("div", { class: "label", text: "素材" }),
+        el("a", { href: e.source.url, target: "_blank", rel: "noopener", text: (e.source.label || e.source.url) }), el("span", { class: "muted mono small", text: range })));
+    }
+    if (e.task) body.append(el("div", {}, el("div", { class: "label", text: "任务" }), el("div", { text: e.task })));
+    if (e.answer) body.append(el("div", {}, el("div", { class: "label", text: e.input === "dictation" ? "你说的（听写转文字）" : "你的回答" }), el("div", { class: "answer", text: e.answer })));
+    if (e.feedback && e.feedback.length) {
+      const fb = el("div", { class: "fb" });
+      for (const f of e.feedback) fb.append(el("div", { class: "row" }, f.said ? el("span", { class: "said", text: f.said }) : null, el("span", { class: "better", text: f.better }), f.why ? el("span", { class: "small muted", text: f.why }) : null));
+      body.append(el("div", {}, el("div", { class: "label", text: "纠正" }), fb));
+    }
+    if (e.result) body.append(el("div", {}, el("div", { class: "label", text: "结果" }), el("div", { text: e.result })));
+    box.append(el("details", { class: "lesson" },
+      el("summary", {}, el("span", { class: "mono small muted", text: e.date }), el("span", { class: "chip", text: SKILL_ZH[e.skill] }), el("strong", { text: e.title }), el("span", { class: "small muted mono", text: `${e.minutes} 分钟` })),
+      body));
+  }
+}
+
+let phraseFilter = "due";
+function renderPhrases() {
+  const box = $("#phrase-list"); box.replaceChildren();
+  const q = $("#q").value.trim().toLowerCase(), today = todayISO();
+  const rows = DATA.phrases.filter((p) => {
+    const f = phraseFilter === "all" || (phraseFilter === "mastered" ? p["档"] >= 4 : phraseFilter === "learning" ? p["档"] < 4 : p["档"] < 4 && p["下次"] <= today);
+    return f && (!q || [p["原句"], p["自然说法"], p["原因"]].join(" ").toLowerCase().includes(q));
+  });
+  if (!rows.length) { box.append(el("p", { class: "empty", text: phraseFilter === "due" ? "今天没有到期的表达。" : "没有匹配的表达。" })); return; }
+  for (const p of rows) {
+    const dots = el("span", { class: "dots", title: `第 ${p["档"]} 档` });
+    for (let i = 0; i < 4; i++) dots.append(el("b", { class: i < p["档"] ? "on" : "" }));
+    box.append(el("div", { class: "phrase" },
+      el("span", { class: "better", text: p["自然说法"] }), dots,
+      p["原句"] ? el("span", { class: "said small", text: p["原句"] }) : el("span"), el("span", { class: "small muted mono", text: p["档"] >= 4 ? "已掌握" : `下次 ${p["下次"]}` }),
+      el("span", { class: "small muted", text: [p["原因"], p["来源"]].filter(Boolean).join(" · ") })));
+  }
+}
+
+function route() {
+  const v = (location.hash || "#overview").slice(1);
+  const name = ["overview", "lessons", "phrases", "practice"].includes(v) && !(v === "practice" && $("#tab-practice").hidden) ? v : "overview";
+  document.querySelectorAll("section.view").forEach((s) => (s.hidden = s.id !== `view-${name}`));
+  document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.view === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+
+// ---------- 练习（只在 claude.ai 打开时出现） ----------
+const COACH = "You are an English coach for a Chinese-native iOS developer moving from C1 to C2. Be strict about what a native speaker would actually say.";
+async function startPractice() {
+  if (!window.claude || typeof window.claude.use !== "function") return; // 本地打开：没有练习入口
+  const [db, sample, dict] = await Promise.all(["db", "sample", "dictation"].map((n) => window.claude.use(n).catch(() => null)));
+  $("#tab-practice").hidden = false;
+  route();
+  if (!db || !sample) {
+    $("#practice-note").textContent = "这个打开方式用不了练习：请登录 claude.ai 后在浏览器或 Claude App 里打开本页。";
+    $("#review").hidden = true; $("#speak").hidden = true; return;
+  }
+  const inbox = db.collection("inbox");
+  let reviewed = new Set();
+  try { const snap = await inbox.where("kind", "==", "review").get(); snap.docs.forEach((d) => reviewed.add(d.data().phrase)); } catch (e) { /* 读不到就当没有 */ }
+  const save = async (doc) => { const id = `${doc.kind[0]}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; await inbox.doc(id).set({ ...doc, at: new Date().toISOString() }); };
+  setupReview(sample, save, reviewed);
+  setupSpeaking(sample, save, dict);
+}
+
+function setupReview(sample, save, reviewed) {
+  const body = $("#review-body");
+  const today = todayISO();
+  const queue = DATA.phrases.filter((p) => p["档"] < 4 && p["下次"] <= today && !reviewed.has(p.id)).sort((a, b) => a["下次"].localeCompare(b["下次"]));
+  let i = 0;
+  const show = () => {
+    body.replaceChildren();
+    if (i >= queue.length) { body.append(el("p", { class: "empty", text: queue.length ? "Done for now. Results are saved for your next lesson." : "No phrases due. Come back after your next lesson." })); return; }
+    const p = queue[i];
+    const ta = el("textarea", { id: `rv-${p.id}`, rows: "3", placeholder: "Write one sentence of your own." });
+    const btn = el("button", { type: "button", class: "primary", text: "Check" });
+    const res = el("div");
+    body.append(el("div", { class: "note", text: `${i + 1} / ${queue.length}` }),
+      el("div", { class: "prompt", text: `Use “${p["自然说法"]}” in a sentence about your work or life.` }),
+      p["原因"] ? el("div", { class: "note", text: p["原因"] }) : null, ta, el("div", { class: "toolbar" }, btn), res);
+    btn.addEventListener("click", async () => {
+      const answer = ta.value.trim(); if (!answer) { ta.focus(); return; }
+      btn.disabled = true; btn.textContent = "Checking…";
+      let verdict = null;
+      try {
+        verdict = await sample.json(`${COACH}\nTarget expression: "${p["自然说法"]}" (it replaced the learner's earlier wording "${p["原句"]}"; note: ${p["原因"]}).\nLearner's sentence: """${answer}"""\nDoes the sentence use the target expression correctly and naturally? Reply with only JSON: {"ok": true or false, "better": "a natural corrected version of the learner's sentence", "why": "one short sentence"}`);
+      } catch (e) { res.replaceChildren(el("p", { class: "note", text: "Couldn't check right now. Your sentence is saved and will be checked in your next lesson." })); }
+      const ok = verdict && typeof verdict.ok === "boolean" ? verdict.ok : null;
+      try { await save({ kind: "review", phrase: p.id, answer, ok, better: verdict?.better || "", why: verdict?.why || "" }); }
+      catch (e) { res.append(el("p", { class: "note", text: "Saving failed. Copy your sentence and use it in your next lesson." })); btn.disabled = false; btn.textContent = "Check"; return; }
+      if (verdict) res.replaceChildren(el("div", { class: "result" },
+        el("span", { class: `pill ${ok ? "good" : "warn"}`, text: ok ? "Natural" : "Not quite" }),
+        verdict.better ? el("span", { class: "better", text: verdict.better }) : null, verdict.why ? el("span", { class: "small muted", text: verdict.why }) : null));
+      const next = el("button", { type: "button", text: i + 1 < queue.length ? "Next phrase" : "Finish" });
+      next.addEventListener("click", () => { i++; show(); });
+      res.append(el("div", { class: "toolbar" }, next));
+      btn.hidden = true;
+    });
+  };
+  show();
+}
+
+function setupSpeaking(sample, save, dict) {
+  const sel = $("#scene"); SCENES.forEach((s, i) => sel.append(el("option", { value: String(i), text: s })));
+  const ta = $("#transcript"), mic = $("#mic"), stateEl = $("#mic-state");
+  let started = 0, dictated = false, partial = "";
+  if (dict) {
+    mic.hidden = false;
+    dict.onFinal(({ text }) => { if (text) { ta.value = (ta.value ? ta.value + " " : "") + text; dictated = true; } partial = ""; stateEl.textContent = "Listening…"; });
+    dict.onPartial(({ text }) => { partial = text; if (text) stateEl.textContent = `… ${text}`; });
+    dict.onState(({ state, reason }) => {
+      const on = state !== "idle"; mic.textContent = on ? "Stop" : "Start speaking"; mic.setAttribute("aria-pressed", on ? "true" : "false");
+      stateEl.textContent = state === "listening" ? "Listening…" : state === "idle" && reason && reason !== "stopped" && reason !== "viewer_stopped" ? `Stopped (${reason})` : "";
+    });
+    mic.addEventListener("click", () => {
+      if (dict.active()) { dict.stop().catch(() => {}); return; }
+      if (!started) started = Date.now();
+      dict.start({ language: "en" }).catch((e) => { stateEl.textContent = e && e.code === "not_granted" ? "Microphone not allowed. Type instead." : "Couldn't start the mic. Type instead."; if (e && e.code === "not_granted") mic.hidden = true; });
+    });
+  }
+  ta.addEventListener("input", () => { if (!started) started = Date.now(); });
+  $("#speak-check").addEventListener("click", async () => {
+    const btn = $("#speak-check"), out = $("#speak-result");
+    const transcript = ta.value.trim(); if (!transcript) { ta.focus(); return; }
+    const prompt = SCENES[Number(sel.value)];
+    btn.disabled = true; btn.textContent = "Reviewing…";
+    let fb = null;
+    try {
+      fb = await sample.json(`${COACH}\nScenario: ${prompt}\nWhat the learner said (speech-to-text; ignore punctuation and recognition slips; do not judge pronunciation): """${transcript}"""\nReply with only JSON: {"cefr": "B2" or "C1" or "C2", "issues": [{"said": "the learner's words", "better": "what a native speaker would say", "why": "one short reason"}], "natural_version": "the whole answer as a native speaker would say it"}. At most 5 issues, the most important first: unnatural or translated-from-Chinese phrasing, word choice, grammar.`);
+    } catch (e) { out.replaceChildren(el("p", { class: "note", text: "Couldn't get feedback right now. Your answer is saved and will be reviewed in your next lesson." })); }
+    const minutes = Math.max(1, Math.round((Date.now() - (started || Date.now())) / 60000));
+    try { await save({ kind: "speaking", prompt, transcript, dictated, minutes, feedback: fb && Array.isArray(fb.issues) ? fb : null }); }
+    catch (e) { out.append(el("p", { class: "note", text: "Saving failed. Copy your answer and use it in your next lesson." })); }
+    if (fb && Array.isArray(fb.issues)) {
+      const box = el("div", { class: "result" }, el("span", { class: "pill idle", text: `About ${fb.cefr || "?"}` }));
+      fb.issues.forEach((f) => box.append(el("div", { class: "fb" }, el("div", { class: "row" }, el("span", { class: "said", text: f.said || "" }), el("span", { class: "better", text: f.better || "" }), el("span", { class: "small muted", text: f.why || "" })))));
+      if (fb.natural_version) box.append(el("div", { class: "label note", text: "Native version" }), el("div", { class: "answer", text: fb.natural_version }));
+      out.replaceChildren(box);
+    }
+    btn.disabled = false; btn.textContent = "Get feedback"; started = 0; dictated = false;
+  });
+}
+
+document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
+  phraseFilter = b.dataset.f; document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); renderPhrases();
+}));
+$("#q").addEventListener("input", renderPhrases);
+window.addEventListener("hashchange", route);
+if (DATA) { renderOverview(); renderLessons(); renderPhrases(); }
+route();
+startPractice();
+</script>

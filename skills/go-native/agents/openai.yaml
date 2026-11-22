@@ -1,0 +1,5 @@
+interface:
+  display_name: "Go Native"
+  short_description: "English coach: daily lesson on the weakest skill, fix work English, track EF SET and weekly progress"
+policy:
+  allow_implicit_invocation: false
