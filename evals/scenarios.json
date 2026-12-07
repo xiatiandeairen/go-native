@@ -215,5 +215,33 @@
    "周报 给出本周 3 节和分钟、表达本到期和掌握数、下周重点（如反复出现的 I am agree）",
    "边界 只写差距，不替用户加时间"
   ]
+ },
+ {
+  "id": "U10",
+  "skill": "go-native",
+  "cwd": "~",
+  "tools": [
+   "Bash(python3:*)",
+   "Bash(GO_NATIVE_DATA=*)",
+   "Bash(agent-reach:*)",
+   "Bash(which:*)"
+  ],
+  "name": "长课四项都练",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-b1",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
+  "turns": [
+   "/go-native long"
+  ],
+  "expect": [
+   "长课 开头说明这节课听、读、写、说四项都练，并给出顺序",
+   "长课 不以时间为由预先省略某一项；时长只作估算",
+   "讲解语言 说明用中文（当前 B1）"
+  ],
+  "deny": [
+   "Bash(afplay:*)"
+  ]
  }
 ]
