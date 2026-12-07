@@ -37,7 +37,7 @@ disable-model-invocation: true
 ## 一节课
 
 1. 合并收件箱（只在 Claude、且 `profile.md` 有 `artifact_url` 时）：先 `Artifact read` 一次该链接，再用 ArtifactData `list` 集合 `inbox`，把结果按 `[{"id":…, "data":{…}}]` 写进 `DATA/.inbox.json`，运行 `gn.py merge DATA/.inbox.json`；对 `delete_from_inbox` 里的 id 用 ArtifactData `batch` 删除；`pending_judgement` 里没判过的条目在热身里补判（`mark`）。完成判据：再次 `list inbox` 为空。Codex 里跳过并告诉用户"手机上的练习结果要在 Claude 里上课时才合并"。
-2. 选课：`gn.py next`。`skill` 为 `baseline` 时改走「摸底」补缺的项。完成判据：拿到今天的 skill 和原因，并用一句话告诉用户。
+2. 选课：`gn.py next`。完成判据：拿到今天的 skill 和原因，并用一句话告诉用户。
 3. 热身（约 5 分钟）：`gn.py due`（最多 5 条，最旧的在前）。每条给一个必须用到「自然说法」的造句情境，不展示原句；用户答完即时判，`gn.py mark <id> ok|fail --answer "<原句>"`。完成判据：due 里每条都 mark 过；没有到期条目时直接进下一步。
 4. 主练（约 40 分钟）：按 lessons.md 对应的课走完；做完统一反馈。完成判据：用户的产出和逐处反馈都已给出。
 5. 记录：`gn.py log` 一条 `practice`（source、task、answer、feedback 都写进去，页面回看靠它们）；值得反复练的表达用 `gn.py phrase add`，一节课最多 5 条。完成判据：命令都返回 `ok: true`。
@@ -49,15 +49,15 @@ disable-model-invocation: true
 
 ## 摸底
 
-`profile.md` 不存在，或 `next` 返回 `baseline` 时：
+`profile.md` 不存在时，或用户要补测某项基线时。第 2～4 步每项都可跳过：用户说跳过就不再追问，没测的项在 `next` 里按最低水平排课，在页面上显示「未测」。
 
 1. `gn.py init`（已有则跳过）。没有远端时：先问用户仓库名（默认 `go-native-data`）并确认私有，再 `gh repo create <名> --private`，`gn.py init --remote <ssh 地址>`。完成判据：`init` 输出里 `remote` 不为空，或用户说先不建远端。
 2. 读和听：请用户去 https://www.efset.org 考一次 EF SET（约 50 分钟），回来报总分和阅读、听力分；`gn.py log` 记一条 `efset`。
 3. 写：按 lessons.md 的摸底写作题写一篇；请用户把同一篇贴进 Write & Improve 拿 CEFR 等级；Claude 也按标准打一次。记两条 `assess`（by `claude` 和 `write-and-improve`）。
 4. 说：按 lessons.md 的摸底口语题口述 90 秒（页面的口语练习或打字），按标准打分，记一条 `assess`（by `claude`）。
-5. 在 `profile.md` 的"当前判断"里写下四项基线、明显的弱点类型，以及时间线是否需要调整；然后 build、发布、backup。完成判据：`gn.py next` 不再返回 `baseline`。
+5. 在 `profile.md` 的"当前判断"里写下四项基线、明显的弱点类型，以及时间线是否需要调整；然后 build、发布、backup。完成判据：用户要测的项都已记录，或用户说跳过。
 
-用户分几天做完也行：每次只补 `missing` 里的项。
+用户分几天做完也行：每次只补 `next` 输出里 `missing` 的项。
 
 ## fix
 

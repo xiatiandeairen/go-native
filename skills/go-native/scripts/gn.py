@@ -11,7 +11,7 @@
   phrase add --orig --better --why [--source]   表达本追加一行，明天第一次复习
   due [--limit 5]            到期表达，最旧的在前
   mark ID ok|fail [--answer TEXT] [--via lesson|page]   记一次复习并重排下次日期
-  next                       今天主练哪一项及原因；缺基线时 skill=baseline
+  next                       今天主练哪一项及原因；missing 列出还没有基线的项（不挡选课）
   status                     四项水平、EF SET 稳定性、本周练习、校准偏差、表达本统计
   merge FILE                 合并收件箱导出（JSON 数组），返回已合并和待判的收件箱 id
   segment URL START END      取 YouTube 英文字幕在 START～END（秒或 mm:ss）的片段
@@ -93,7 +93,7 @@ artifact_url:
 
 ## 当前判断
 
-（摸底后填写：四项基线、弱点类型、时间线和 CEFR→EF 换算是否需要校准）
+（有基线后填写：四项基线、弱点类型、时间线和 CEFR→EF 换算是否需要校准）
 """
 
 
@@ -272,19 +272,19 @@ def last_practice(log):
 def pick_next(log, on=None):
     on = on or today()
     lv = levels(log)
-    missing = [s for s in SKILLS if s not in lv]
-    if missing:
-        return {"skill": "baseline", "missing": missing, "reason": "还缺这几项的基线，先摸底"}
+    missing = [s for s in SKILLS if s not in lv]  # 没测过的项不挡选课，按最低水平对待
     lp = last_practice(log)
     age = {s: (on - dt.date.fromisoformat(lp[s])).days if s in lp else 10**6 for s in SKILLS}
     stale = [s for s in SKILLS if age[s] >= STALE_DAYS]
     pool = stale or SKILLS
-    s = min(pool, key=lambda s: (lv[s]["ef"], -age[s]))
+    s = min(pool, key=lambda s: (lv[s]["ef"] if s in lv else -1, -age[s]))
     if stale:
         why = f"{s} 已 {'从未练过' if age[s] >= 10**6 else str(age[s]) + ' 天没练'}（超过 {STALE_DAYS} 天优先）"
+    elif s in missing:
+        why = f"{s} 还没有基线，先练它"
     else:
         why = f"{s} 当前最低（约 EF {lv[s]['ef']}，{lv[s]['label']}）"
-    return {"skill": s, "reason": why, "levels": {k: v["ef"] for k, v in lv.items()}}
+    return {"skill": s, "reason": why, "missing": missing, "levels": {k: v["ef"] for k, v in lv.items()}}
 
 
 def stability(efs, line):

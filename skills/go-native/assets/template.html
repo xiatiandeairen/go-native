@@ -188,14 +188,14 @@ function renderOverview() {
     sk.append(el("div", { class: "skill" },
       el("span", { class: "name", text: `${SKILL_ZH[s]} · ${s}` }),
       el("span", { class: "lv" }, v ? v.label : "—", v ? el("span", { class: "ef", text: `≈EF ${v.ef}` }) : null),
-      el("span", { class: "small muted", text: v ? `${v.source} · ${v.date}` : "待摸底" }),
+      el("span", { class: "small muted", text: v ? `${v.source} · ${v.date}` : "未测" }),
       el("span", { class: "small muted mono", text: `本周 ${st.week.minutes[s]} 分钟` })));
   }
   const nx = st.next;
   const wk = $("#week");
   wk.append(el("h2", { text: "本周" }),
     el("p", { text: `练习 ${st.week.lessons} 节，共 ${st.week.total_minutes} 分钟。表达本 ${st.phrases.total} 条，今天到期 ${st.phrases.due_today} 条，已掌握 ${st.phrases.mastered} 条。` }),
-    el("p", { class: "muted", text: nx.skill === "baseline" ? `下一节：先摸底（缺 ${nx.missing.map((m) => SKILL_ZH[m]).join("、")}）。` : `下一节练「${SKILL_ZH[nx.skill]}」：${nx.reason}。` }));
+    el("p", { class: "muted", text: `下一节练「${SKILL_ZH[nx.skill]}」：${nx.reason}。` }));
 }
 
 function renderTrend(rows) {
