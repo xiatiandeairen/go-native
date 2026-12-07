@@ -27,6 +27,8 @@ log 的类型（JSON 字段）:
   efset     overall [reading] [listening]               （0～100）
   assess    skill(writing|speaking) cefr(A2|B1|B2|C1|C2) by(claude|write-and-improve|human) [note]
   review    phrase ok(true|false|null) [answer] [via]  （通常由 mark/merge 写入）
+  notes     title items[{kind(word|collocation|expression|habit) term [meaning] [example] [scene] [avoid] [count]}]
+            一节课的笔记：生词、搭配、按场景的地道表达、学习者的中式说法
 """
 import argparse, datetime as dt, json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -48,6 +50,7 @@ MASTERED = 4
 PHRASE_COLS = ["id", "原句", "自然说法", "原因", "来源", "下次", "档", "加入"]
 SCENE_COLS = ["id", "类别", "场景", "对象", "渠道", "来源", "加入"]
 SCENE_KINDS = ["work", "life"]
+NOTE_KINDS = ["word", "collocation", "expression", "habit"]
 
 
 class Bad(Exception):
@@ -119,7 +122,7 @@ def read_log():
 
 def validate(e):
     t = e.get("type")
-    need(t in {"practice", "efset", "assess", "review"}, f"type 不支持：{t!r}")
+    need(t in {"practice", "efset", "assess", "review", "notes"}, f"type 不支持：{t!r}")
     if t == "practice":
         need(e.get("skill") in SKILLS, f"practice.skill 只能是 {SKILLS}")
         need(isinstance(e.get("minutes"), int) and e["minutes"] > 0, "practice.minutes 应为正整数")
@@ -139,6 +142,12 @@ def validate(e):
         need(e.get("skill") in {"writing", "speaking"}, "assess.skill 只能是 writing|speaking")
         need(e.get("cefr") in CEFR_EF, f"assess.cefr 只能是 {list(CEFR_EF)}")
         need(e.get("by") in {"claude", "write-and-improve", "human"}, "assess.by 只能是 claude|write-and-improve|human")
+    elif t == "notes":
+        need(e.get("title"), "notes.title 缺失")
+        need(isinstance(e.get("items"), list) and e["items"], "notes.items 应为非空数组")
+        for it in e["items"]:
+            need(isinstance(it, dict) and it.get("kind") in NOTE_KINDS, f"notes.items 每项的 kind 只能是 {NOTE_KINDS}")
+            need(it.get("term"), "notes.items 每项要有 term")
     elif t == "review":
         need(e.get("phrase"), "review.phrase 缺失")
         need(e.get("ok") in (True, False, None), "review.ok 只能是 true|false|null")
@@ -516,6 +525,7 @@ def build():
     lessons = sorted([e for e in log if e.get("type") == "practice"], key=lambda e: (e["date"], e["id"]), reverse=True)
     data = {"status": st, "lessons": lessons, "phrases": read_phrases(), "scenes": scene_stats(log),
             "reviews": [e for e in log if e.get("type") == "review"][-200:],
+            "notes": sorted([e for e in log if e.get("type") == "notes"], key=lambda e: (e["date"], e["id"]), reverse=True),
             "assess": [e for e in log if e.get("type") == "assess"], "built": dt.datetime.now().isoformat(timespec="minutes")}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     page = TEMPLATE.read_text().replace("/*__DATA__*/null", blob)
@@ -581,12 +591,16 @@ def describe_staged():
             body.append(f"- {e['date']} EF SET {e['overall']}")
         elif t == "assess":
             body.append(f"- {e['date']} {e['skill']} assessed {e['cefr']} by {e['by']}")
+        elif t == "notes":
+            body.append(f"- {e['date']} lesson notes: {e.get('title', '')} ({len(e.get('items', []))} items)")
     skills = sorted({e["skill"] for e in entries if e.get("type") == "practice"})
     if skills:
         parts.append(" and ".join(skills) + " lesson" + ("s" if len(skills) > 1 else ""))
     for e in entries:
         if e.get("type") == "efset":
             parts.append(f"EF SET {e['overall']}")
+    if any(e.get("type") == "notes" for e in entries):
+        parts.append("lesson notes")
     reviews = sum(1 for e in entries if e.get("type") == "review")
     if reviews:
         parts.append(f"{reviews} phrase review" + ("s" if reviews > 1 else ""))

@@ -71,6 +71,16 @@ class GnTest(unittest.TestCase):
         due = self.run_ok("due")["due"]
         self.assertEqual([p["自然说法"] for p in due], ["phrase 0", "phrase 1", "phrase 2"])
 
+    def test_notes_are_validated_and_built_into_page(self):
+        bad = self.gn("log", json.dumps({"type": "notes", "title": "x", "items": [{"kind": "slang", "term": "a"}]}))
+        self.assertFalse(bad["ok"])
+        self.log({"type": "notes", "title": "Bug reply", "items": [
+            {"kind": "word", "term": "workaround", "meaning": "临时办法"},
+            {"kind": "habit", "term": "Could you test it?", "avoid": "please help to test"}]})
+        self.assertEqual(self.run_ok("status")["week"]["lessons"], 0)  # 笔记不算一节练习
+        self.run_ok("save")
+        self.assertIn("workaround", (self.data / "index.html").read_text())
+
     def test_week_lists_phrases_added_since_monday(self):
         self.run_ok("phrase", "add", "--better", "last week", today="2026-12-06")
         self.run_ok("phrase", "add", "--better", "offload work", today="2026-12-07")
