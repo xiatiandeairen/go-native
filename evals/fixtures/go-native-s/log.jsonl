@@ -1,8 +1,0 @@
-{"type": "efset", "overall": 62, "reading": 66, "listening": 60, "date": "2026-11-08", "id": "efset-2026-11-08-1"}
-{"type": "efset", "overall": 58, "reading": 63, "listening": 60, "date": "2026-11-19", "id": "efset-2026-11-19-1"}
-{"type": "assess", "skill": "writing", "cefr": "C1", "by": "claude", "date": "2026-11-08", "id": "assess-2026-11-08-1"}
-{"type": "assess", "skill": "speaking", "cefr": "B2", "by": "claude", "date": "2026-11-08", "id": "assess-2026-11-08-2"}
-{"type": "practice", "skill": "listening", "minutes": 45, "title": "earlier listening lesson", "date": "2026-11-18", "id": "practice-2026-11-18-1"}
-{"type": "practice", "skill": "reading", "minutes": 45, "title": "earlier reading lesson", "date": "2026-11-19", "id": "practice-2026-11-19-1"}
-{"type": "practice", "skill": "writing", "minutes": 45, "title": "earlier writing lesson", "date": "2026-11-17", "id": "practice-2026-11-17-1"}
-{"type": "practice", "skill": "speaking", "minutes": 45, "title": "earlier speaking lesson", "date": "2026-11-16", "id": "practice-2026-11-16-1"}

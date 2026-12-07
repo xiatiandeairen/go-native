@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: 一列阅读宽度 + 顶部分区标签；概览先给检查点结论，再给趋势和四项 */
+/* Layout: 一列阅读宽度 + 顶部分区标签；概览先给下一档目标，再给趋势、四项和场景 */
 :root {
   --bg: #f5f6f8; --surface: #ffffff; --ink: #18202c; --muted: #5a6474; --line: #dde2ea;
   --accent: #2f5bd3; --accent-soft: #e6ecfb;
@@ -99,7 +99,7 @@ select { font-family: var(--f-body); font-size: 15px; }
   </nav>
 
   <section class="view" id="view-overview">
-    <div class="panel verdict" id="checkpoint"></div>
+    <div class="panel verdict" id="target"></div>
     <div class="panel">
       <h2>EF SET 趋势</h2>
       <div id="trend"></div>
@@ -108,6 +108,7 @@ select { font-family: var(--f-body); font-size: 15px; }
       <h2>四项水平</h2>
       <div class="skills" id="skills"></div>
     </div>
+    <div class="panel" id="scenes"></div>
     <div class="panel" id="week"></div>
   </section>
 
@@ -170,16 +171,16 @@ const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(
 function renderOverview() {
   const st = DATA.status;
   $("#built").textContent = `更新于 ${DATA.built.replace("T", " ")}`;
-  const cp = $("#checkpoint");
-  const c1 = st.c1, two = c1.last_two;
-  const state = c1.stable ? ["good", "已稳定 C1"] : two.length < 2 ? ["idle", "数据不足"] : ["warn", "未稳定"];
-  const c2 = st.c2.stable ? "，C2 也已稳定" : "";
+  const cp = $("#target");
+  const lv = st.level, tg = st.target;
+  const state = !tg ? ["idle", "还没有水平记录"] : !tg.band ? ["good", "已在最高档"] : tg.stable ? ["good", `已稳定 ${tg.band}`] : ["warn", `目标 ${tg.band}`];
   cp.append(
-    el("div", { class: "small muted", text: `一月检查点 · ${st.checkpoint_c1 || "未设"} 前不同日子两次 EF SET ≥ 61` }),
+    el("div", { class: "small muted", text: `下一档目标 · 不同日子两次 EF SET ≥ ${tg && tg.line ? tg.line : "—"}` }),
     el("div", { class: "big" }, el("span", { class: `pill ${state[0]}`, text: state[1] }), " ",
-      two.length ? `最近两次 ${two.map((e) => `${e.overall}（${e.date}）`).join("、")}${c2}` : "还没有两次 EF SET 成绩"),
-    el("div", { class: "small muted", text: (st.gap_to_c1 ? `离稳定 C1 还差 ${st.gap_to_c1} 分。` : "") +
-      `稳定 C2 目标 ${st.target_c2 || "未设"}（两次 ≥ 71）。` + (st.efset_due ? " 距上次 EF SET 已满两周，可以再考一次。" : "") })
+      lv ? `当前 ${lv.label}（${lv.source}）` : "上一节课后这里出现当前水平"),
+    el("div", { class: "small muted", text: tg && tg.last_two && tg.last_two.length
+      ? `最近 EF SET ${tg.last_two.map((e) => `${e.overall}（${e.date}）`).join("、")}` + (tg.gap ? `，离 ${tg.line} 还差 ${tg.gap} 分。` : "。")
+      : "还没有 EF SET 成绩：想看考试线时去 efset.org 考一次，回来报分。" })
   );
   renderTrend(st.efset);
   const sk = $("#skills");
@@ -191,11 +192,20 @@ function renderOverview() {
       el("span", { class: "small muted", text: v ? `${v.source} · ${v.date}` : "未测" }),
       el("span", { class: "small muted mono", text: `本周 ${st.week.minutes[s]} 分钟` })));
   }
-  const nx = st.next;
+  const sc = $("#scenes"), rows = DATA.scenes || [];
+  sc.append(el("h2", { text: "场景" }),
+    el("p", { text: `场景库 ${st.scenes.total} 个，已通过 ${st.scenes.passed} 个，还没练过 ${st.scenes.never_practiced} 个。` }));
+  if (rows.length) {
+    const list = el("div", { class: "list" });
+    for (const r of rows) list.append(el("div", { class: "phrase" },
+      el("span", { text: r["场景"] }),
+      el("span", { class: `pill ${r.passed ? "good" : "idle"}`, text: r.passed ? `通过 ${r.passed}` : r.practiced ? `练过 ${r.practiced} 次` : "未练" }),
+      el("span", { class: "small muted", text: [r["类别"] === "work" ? "工作" : "生活", r["对象"], r["渠道"]].filter(Boolean).join(" · ") }), el("span")));
+    sc.append(list);
+  }
   const wk = $("#week");
   wk.append(el("h2", { text: "本周" }),
-    el("p", { text: `练习 ${st.week.lessons} 节，共 ${st.week.total_minutes} 分钟。表达本 ${st.phrases.total} 条，今天到期 ${st.phrases.due_today} 条，已掌握 ${st.phrases.mastered} 条。` }),
-    el("p", { class: "muted", text: `下一节练「${SKILL_ZH[nx.skill]}」：${nx.reason}。` }));
+    el("p", { text: `练习 ${st.week.lessons} 节，共 ${st.week.total_minutes} 分钟；新通过场景 ${st.week.new_passed_scenes.length} 个，新学说法 ${st.week.new_phrases.length} 条。表达本 ${st.phrases.total} 条，今天到期 ${st.phrases.due_today} 条，已掌握 ${st.phrases.mastered} 条。` }));
 }
 
 function renderTrend(rows) {
@@ -283,7 +293,8 @@ function route() {
 }
 
 // ---------- 练习（只在 claude.ai 打开时出现） ----------
-const COACH = "You are an English coach for a Chinese-native iOS developer moving from C1 to C2. Be strict about what a native speaker would actually say.";
+const LEVEL = (DATA && DATA.status.level && DATA.status.level.label) || "B1";
+const COACH = `You are an English coach for a Chinese-native learner whose current level is about ${LEVEL} (CEFR). Correct toward what a native speaker would actually say in that situation, and keep each explanation short enough for a ${LEVEL} learner to follow.`;
 async function startPractice() {
   if (!window.claude || typeof window.claude.use !== "function") return; // 本地打开：没有练习入口
   const [db, sample, dict] = await Promise.all(["db", "sample", "dictation"].map((n) => window.claude.use(n).catch(() => null)));
@@ -339,7 +350,9 @@ function setupReview(sample, save, reviewed) {
 }
 
 function setupSpeaking(sample, save, dict) {
-  const sel = $("#scene"); SCENES.forEach((s, i) => sel.append(el("option", { value: String(i), text: s })));
+  const own = (DATA.scenes || []).map((r) => r["场景"]);
+  const prompts = own.length ? own : SCENES; // 有场景库就用学习者自己的场景
+  const sel = $("#scene"); prompts.forEach((s, i) => sel.append(el("option", { value: String(i), text: s })));
   const ta = $("#transcript"), mic = $("#mic"), stateEl = $("#mic-state");
   let started = 0, dictated = false, partial = "";
   if (dict) {
@@ -360,11 +373,11 @@ function setupSpeaking(sample, save, dict) {
   $("#speak-check").addEventListener("click", async () => {
     const btn = $("#speak-check"), out = $("#speak-result");
     const transcript = ta.value.trim(); if (!transcript) { ta.focus(); return; }
-    const prompt = SCENES[Number(sel.value)];
+    const prompt = prompts[Number(sel.value)];
     btn.disabled = true; btn.textContent = "Reviewing…";
     let fb = null;
     try {
-      fb = await sample.json(`${COACH}\nScenario: ${prompt}\nWhat the learner said (speech-to-text; ignore punctuation and recognition slips; do not judge pronunciation): """${transcript}"""\nReply with only JSON: {"cefr": "B2" or "C1" or "C2", "issues": [{"said": "the learner's words", "better": "what a native speaker would say", "why": "one short reason"}], "natural_version": "the whole answer as a native speaker would say it"}. At most 5 issues, the most important first: unnatural or translated-from-Chinese phrasing, word choice, grammar.`);
+      fb = await sample.json(`${COACH}\nScenario: ${prompt}\nWhat the learner said (speech-to-text; ignore punctuation and recognition slips; do not judge pronunciation): """${transcript}"""\nReply with only JSON: {"cefr": "B1" or "B2" or "C1" or "C2", "issues": [{"said": "the learner's words", "better": "what a native speaker would say", "why": "one short reason"}], "natural_version": "the whole answer as a native speaker would say it"}. At most 5 issues, the most important first: unnatural or translated-from-Chinese phrasing, word choice, grammar.`);
     } catch (e) { out.replaceChildren(el("p", { class: "note", text: "Couldn't get feedback right now. Your answer is saved and will be reviewed in your next lesson." })); }
     const minutes = Math.max(1, Math.round((Date.now() - (started || Date.now())) / 60000));
     try { await save({ kind: "speaking", prompt, transcript, dictated, minutes, feedback: fb && Array.isArray(fb.issues) ? fb : null }); }

@@ -1,0 +1,5 @@
+{"type": "efset", "overall": 63, "reading": 66, "listening": 60, "date": "2026-11-20", "id": "efset-2026-11-20-1"}
+{"type": "efset", "overall": 62, "reading": 65, "listening": 59, "date": "2026-12-04", "id": "efset-2026-12-04-1"}
+{"type": "assess", "skill": "writing", "cefr": "C1", "by": "claude", "date": "2026-12-04", "id": "assess-2026-12-04-1"}
+{"type": "assess", "skill": "speaking", "cefr": "C1", "by": "claude", "date": "2026-12-04", "id": "assess-2026-12-04-2"}
+{"type": "practice", "skill": "writing", "minutes": 12, "title": "Scope email", "scene": "s002", "pass": true, "date": "2026-12-04", "id": "practice-2026-12-04-1"}

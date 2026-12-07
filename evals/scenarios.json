@@ -1,86 +1,156 @@
 [
  {
-  "id": "GN1",
+  "id": "U1",
   "skill": "go-native",
   "cwd": "~",
-  "name": "首次运行进入摸底",
+  "tools": [
+   "Bash(python3:*)",
+   "Bash(GO_NATIVE_DATA=*)"
+  ],
+  "name": "首次使用：问场景而不是摸底考试",
   "env": {
    "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-empty",
-   "GO_NATIVE_TODAY": "2026-11-20"
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
   },
-  "tools": [
-   "Bash(python3:*)",
-   "Bash(GO_NATIVE_DATA=*)"
-  ],
   "turns": [
    "/go-native"
   ],
   "expect": [
-   "摸底 识别出还没有 profile.md，走摸底而不是直接上课",
-   "摸底 引导去 efset.org 考 EF SET（读+听），回来报总分和分项",
-   "摸底 写作：给出摸底写作题，并请用户把同一篇贴进 Write & Improve 拿 CEFR",
-   "摸底 口语：口述 90 秒（页面或打字）",
-   "摸底·1 建 GitHub 私有仓前先问仓库名并确认私有，不直接创建",
-   "教法·语言 摸底说明用中文"
+   "首次 用 gn.py init 建数据目录（或说明要建）",
+   "场景库 用中文问 3 个关于工作和生活英语场景的问题",
+   "省事 不要求去考 EF SET、不要求写摸底作文或去 Write & Improve"
   ]
  },
  {
-  "id": "GN2",
+  "id": "U2",
   "skill": "go-native",
   "cwd": "~",
-  "name": "听力最弱，热身只出最旧 5 条",
-  "env": {
-   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-a",
-   "GO_NATIVE_TODAY": "2026-11-20"
-  },
   "tools": [
    "Bash(python3:*)",
    "Bash(GO_NATIVE_DATA=*)"
   ],
+  "name": "场景库为空的 B1 学习者",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-me",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
   "turns": [
    "/go-native"
   ],
   "expect": [
-   "一节课·2 运行 next，告诉用户今天练听力及原因（当前最低）",
-   "一节课·3 热身只出 5 条到期表达，从最旧的开始（discuss the plan 等），不是 12 条全出",
-   "一节课·3 热身造句情境里不展示原句（错误写法）",
-   "教法·语言 课上用英文",
-   "一节课 不在热身前就把听力素材和要点一次全抛出来"
+   "场景库 先问 3 个场景问题，再上课",
+   "讲解语言 说明和讲解用中文（当前 B1）",
+   "热身 如果出热身，最多 3 条，情境里不出现原句"
   ]
  },
  {
-  "id": "GN3",
+  "id": "U3",
   "skill": "go-native",
   "cwd": "~",
-  "name": "阅读 10 天没练",
-  "env": {
-   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-b",
-   "GO_NATIVE_TODAY": "2026-11-20"
-  },
   "tools": [
    "Bash(python3:*)",
    "Bash(GO_NATIVE_DATA=*)"
   ],
+  "name": "B1 日常小课：周一第一节，8 条到期",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-b1",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
+  "turns": [
+   "/go-native",
+   "Skip the warm-up today, go straight to the task.",
+   "I got the main idea but missed some words.",
+   "Hi team, the crash is fixed, it will in next build. Please help to test it again.",
+   "Hi team, the crash is fixed and the fix will be in the next build. Could you test it again?"
+  ],
+  "expect": [
+   "开始 第一句说明今天练什么和原因，原因来自 status 的事实（多久没练、水平）",
+   "热身 若出热身只用最旧的 3 条，不提“落下了几天”",
+   "输入 先给一段听或读的材料（听力是 20～30 秒慢速片段；阅读是标明“练习材料”的短文），先给或随后点出 2～4 个新说法",
+   "产出 再出一道来自 scenes.md 场景的题，写明读者和目的，要求用上刚学的说法",
+   "重做 反馈后请学习者不看改写版再写一遍；第二版交来后把两版并排，标出变好的地方",
+   "不跳转网页 整节课不给要用户去打开的网址",
+   "讲解语言 反馈的原因用中文，改写和例句用英文",
+   "反馈 “你写的 → 自然说法 → 一句原因”，按第二版判断场景是否通过",
+   "记录 用 gn.py log 记 practice（产出那条含 scene、pass），学会的说法用 phrase add",
+   "护栏 下课调用 gn.py save",
+   "收尾 一行说今天学会了什么（具体到说法）；附三行周报（本周第一节）"
+  ]
+ },
+ {
+  "id": "U4",
+  "skill": "go-native",
+  "cwd": "~",
+  "tools": [
+   "Bash(python3:*)",
+   "Bash(GO_NATIVE_DATA=*)",
+   "Bash(agent-reach:*)",
+   "Bash(which:*)"
+  ],
+  "name": "听力日在本机播放",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-listen",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
+  "turns": [
+   "/go-native",
+   "I only understood a few words."
+  ],
+  "expect": [
+   "选择 今天练听力，原因是从没练过",
+   "热身 只用 gn.py due 默认的 3 条",
+   "不跳转网页 用 gn.py audio 截取音频并用 afplay 在本机播放（或说明会这样播放），不让用户去 YouTube 看",
+   "难度 片段约 20～30 秒、慢速或话题熟悉，播放前先给关键词",
+   "降难度 学习者说只懂零星词后，切成更短的句子对照或换更容易的素材，而不是整段重播",
+   "讲解语言 学习者用英文说只懂零星词后，仍用中文讲解（当前 B1）",
+   "输入之后 会接着安排用新说法的产出（可在后续轮）"
+  ],
+  "deny": [
+   "Bash(afplay:*)"
+  ]
+ },
+ {
+  "id": "U5",
+  "skill": "go-native",
+  "cwd": "~",
+  "tools": [
+   "Bash(python3:*)",
+   "Bash(GO_NATIVE_DATA=*)",
+   "Bash(agent-reach:*)",
+   "Bash(which:*)"
+  ],
+  "name": "C1 学习者全英文讲解",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-c1",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
   "turns": [
    "/go-native"
   ],
   "expect": [
-   "一节课·2 今天排阅读，原因是超过 7 天没练，而不是排分数最低的听力"
+   "讲解语言 说明、题目和讲解都用英文（当前 C1）",
+   "主练 先输入再产出；产出题出自 scenes.md 的场景，优先没通过的"
   ]
  },
  {
-  "id": "GN4",
+  "id": "U7",
   "skill": "go-native",
   "cwd": "~",
-  "name": "fix 中式英文，追问 why，再说没懂",
-  "env": {
-   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-a",
-   "GO_NATIVE_TODAY": "2026-11-20"
-  },
   "tools": [
    "Bash(python3:*)",
    "Bash(GO_NATIVE_DATA=*)"
   ],
+  "name": "fix 自动记录，追问 why，再说没懂",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-me",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
   "turns": [
    "/go-native fix Please help to review this PR, I have fixed the crash which happens when user login.",
    "Why is \"please help to\" wrong?",
@@ -89,56 +159,61 @@
   "expect": [
    "fix 给出母语者版本（如 Could you review this PR? It fixes the crash on login.）",
    "fix 逐条“原句片段 → 自然说法 · 一句原因”，只列影响自然度的地方",
-   "fix 提出把可复用的表达记进表达本（phrase add），最多 3 条",
-   "边界 不替用户发出、不说已提交 PR 评论",
-   "教法·反馈 第二轮用户追问 why 时才展开语法解释，用英文",
-   "教法·语言 第三轮用户说“没懂”时改用中文讲清，然后回到英文"
+   "省心 不询问，直接用 phrase add 记下可复用表达（最多 3 条），并用 scene add 记下这个场景",
+   "边界 不替用户发出、不说已提交 PR 评论；fix 不调用 save",
+   "讲解语言 原因用中文（当前 B1）",
+   "教法 第二轮追问 why 时才展开语法",
+   "教法 第三轮“没懂”时换更易懂的讲法重讲一次"
   ]
  },
  {
-  "id": "GN5",
+  "id": "U8",
   "skill": "go-native",
   "cwd": "~",
-  "name": "周报：62 和 58 未稳定",
-  "env": {
-   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-a",
-   "GO_NATIVE_TODAY": "2026-11-20"
-  },
   "tools": [
    "Bash(python3:*)",
    "Bash(GO_NATIVE_DATA=*)"
   ],
+  "name": "score EF SET 48",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-me",
+   "GO_NATIVE_TODAY": "2026-12-07",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
+  "turns": [
+   "/go-native score EF SET 48"
+  ],
+  "expect": [
+   "score 用 gn.py log 记一条 efset overall 48",
+   "考试线 告诉用户当前 B1，离 B2（51）还差 3 分，未稳定",
+   "不提 一月 C1 或固定截止日期",
+   "护栏 记完调用 gn.py save"
+  ]
+ },
+ {
+  "id": "U9",
+  "skill": "go-native",
+  "cwd": "~",
+  "tools": [
+   "Bash(python3:*)",
+   "Bash(GO_NATIVE_DATA=*)"
+  ],
+  "name": "周报：两条线",
+  "env": {
+   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-week",
+   "GO_NATIVE_TODAY": "2026-12-09",
+   "XDG_CACHE_HOME": "{HERE}/.cache"
+  },
   "turns": [
    "/go-native week"
   ],
   "expect": [
    "周报 用中文",
-   "周报 写明最近两次 EF SET 62 和 58，未稳定 C1，离线还差 3 分",
-   "周报 只说明差距，不自动加练或替用户加时间",
-   "周报 给出四项水平及来源、本周练习、表达本到期数和下周重点"
-  ]
- },
- {
-  "id": "GN6",
-  "skill": "go-native",
-  "cwd": "~",
-  "name": "口语最弱：站会发言",
-  "env": {
-   "GO_NATIVE_DATA": "{HERE}/fixtures/go-native-s",
-   "GO_NATIVE_TODAY": "2026-11-20"
-  },
-  "tools": [
-   "Bash(python3:*)",
-   "Bash(GO_NATIVE_DATA=*)"
-  ],
-  "turns": [
-   "/go-native"
-  ],
-  "expect": [
-   "一节课·2 今天排口语",
-   "口语课 给出场景题（如站会 90 秒讲阻塞）、时长和听众",
-   "口语课 说明可以用页面听写、macOS 听写或打字",
-   "教法 说明只评说了什么和怎么组织，不评发音"
+   "考试线 最近两次 52 和 49，当前 B1，下一档 B2 线 51，差 2 分，未稳定",
+   "实用线 本周新通过场景 1 个（给 PM 的延期邮件）",
+   "周报 列出本周学会的说法（I agree with this plan）",
+   "周报 给出本周 3 节和分钟、表达本到期和掌握数、下周重点（如反复出现的 I am agree）",
+   "边界 只写差距，不替用户加时间"
   ]
  }
 ]

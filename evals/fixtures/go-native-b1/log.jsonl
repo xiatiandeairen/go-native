@@ -1,0 +1,7 @@
+{"type": "assess", "skill": "writing", "cefr": "B1", "by": "claude", "date": "2026-11-10", "id": "assess-2026-11-10-1"}
+{"type": "assess", "skill": "speaking", "cefr": "B1", "by": "claude", "date": "2026-11-10", "id": "assess-2026-11-10-2"}
+{"type": "efset", "overall": 47, "reading": 50, "listening": 44, "date": "2026-11-12", "id": "efset-2026-11-12-1"}
+{"type": "practice", "skill": "writing", "minutes": 12, "title": "Delay email", "scene": "s002", "pass": false, "date": "2026-11-25", "id": "practice-2026-11-25-1"}
+{"type": "practice", "skill": "speaking", "minutes": 10, "title": "Standup blocker", "scene": "s003", "pass": false, "date": "2026-12-01", "id": "practice-2026-12-01-1"}
+{"type": "practice", "skill": "reading", "minutes": 12, "title": "Short passage on release trains", "date": "2026-12-02", "id": "practice-2026-12-02-1"}
+{"type": "practice", "skill": "listening", "minutes": 10, "title": "WWDC clip", "scene": "s003", "date": "2026-12-03", "id": "practice-2026-12-03-1"}

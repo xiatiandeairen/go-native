@@ -1,0 +1,6 @@
+{"type": "efset", "overall": 52, "reading": 55, "listening": 49, "date": "2026-11-20", "id": "efset-2026-11-20-1"}
+{"type": "efset", "overall": 49, "reading": 51, "listening": 47, "date": "2026-12-04", "id": "efset-2026-12-04-1"}
+{"type": "assess", "skill": "writing", "cefr": "B1", "by": "claude", "date": "2026-11-20", "id": "assess-2026-11-20-1"}
+{"type": "practice", "skill": "writing", "minutes": 12, "title": "Delay email", "scene": "s001", "pass": true, "feedback": [{"said": "I am agree", "better": "I agree", "why": "agree is a verb"}], "date": "2026-12-07", "id": "practice-2026-12-07-1"}
+{"type": "practice", "skill": "speaking", "minutes": 10, "title": "Standup", "scene": "s002", "pass": false, "feedback": [{"said": "I am agree with the plan", "better": "I agree with the plan", "why": "agree is a verb"}], "date": "2026-12-08", "id": "practice-2026-12-08-1"}
+{"type": "practice", "skill": "reading", "minutes": 12, "title": "Short passage", "date": "2026-12-09", "id": "practice-2026-12-09-1"}
