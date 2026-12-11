@@ -11,6 +11,7 @@ fixes for the English you write at work, and progress you can see on two lines: 
 [![Codex skill](https://img.shields.io/badge/Codex-skill-black)](#install)
 [![Python](https://img.shields.io/badge/python-3%20stdlib-3776ab?logo=python&logoColor=white)](skills/go-native/scripts/gn.py)
 [![Skill language](https://img.shields.io/badge/skill%20text-Chinese-lightgrey)](skills/go-native/SKILL.md)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#license)
 
 English · [简体中文](README.zh-CN.md)
 
@@ -49,6 +50,7 @@ coach  [both versions side by side, what improved, one issue left]
 - [How it works](#how-it-works)
 - [What it runs](#what-it-runs)
 - [Development](#development)
+- [License](#license)
 
 ## Why Go Native
 
@@ -168,3 +170,7 @@ python3 -m unittest discover -s tests     # gn.py behaviour, runs in a temp dire
 ```
 
 [`evals/run.py`](evals/run.py) checks the skill's behaviour: it injects a version of `SKILL.md` into an agent session, plays the scenarios in [`evals/scenarios.json`](evals/scenarios.json) against sample data in `evals/fixtures/`, and saves each reply for comparison. When changing the skill, run it on `HEAD` before and on `work` after, and compare the two.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

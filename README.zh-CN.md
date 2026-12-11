@@ -11,6 +11,7 @@
 [![Codex skill](https://img.shields.io/badge/Codex-skill-black)](#安装)
 [![Python](https://img.shields.io/badge/python-3%20stdlib-3776ab?logo=python&logoColor=white)](skills/go-native/scripts/gn.py)
 [![Skill language](https://img.shields.io/badge/skill%20text-Chinese-lightgrey)](skills/go-native/SKILL.md)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#许可证)
 
 [English](README.md) · 简体中文
 
@@ -49,6 +50,7 @@
 - [原理](#原理)
 - [它会运行什么](#它会运行什么)
 - [参与开发](#参与开发)
+- [许可证](#许可证)
 
 ## 为什么需要 Go Native
 
@@ -168,3 +170,7 @@ python3 -m unittest discover -s tests     # gn.py 的行为测试，在临时目
 ```
 
 [`evals/run.py`](evals/run.py) 检查 skill 的行为：把某个版本的 `SKILL.md` 注入 agent 会话，用 `evals/fixtures/` 里的样例数据逐轮跑 [`evals/scenarios.json`](evals/scenarios.json) 里的场景，保存每轮回复用来对照。改 skill 时，改前跑 `HEAD`、改后跑 `work`，对比两份结果。
+
+## 许可证
+
+可任选 [Apache License, Version 2.0](LICENSE-APACHE) 或 [MIT license](LICENSE-MIT)。
