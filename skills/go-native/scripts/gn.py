@@ -7,7 +7,7 @@
 GO_NATIVE_TODAY=YYYY-MM-DD 可固定"今天"（测试和评测用）。
 
 子命令:
-  init [--remote URL]        建目录、模板文件和 git 仓；--remote 设置 origin
+  init                       建目录、模板文件和本地 git 仓
   status                     事实：四项水平、当前档与下一档目标、各项多久没练、本周统计、EF SET、表达本、场景库
   due [--limit 3]            到期表达，最旧的在前
   mark ID ok|fail [--answer TEXT] [--via lesson|page]   记一次复习并重排下次日期
@@ -18,7 +18,7 @@ GO_NATIVE_TODAY=YYYY-MM-DD 可固定"今天"（测试和评测用）。
   merge FILE                 合并网页练习区导出（JSON 数组），返回已合并和待判的条目
   segment URL START END      取 YouTube 英文字幕在 START～END（秒或 mm:ss）的片段
   audio URL START END        截取这一段的音频到缓存，返回本机路径和播放命令
-  save [-m MESSAGE]          生成页面（index.html、.publish.html），再 git 提交并推送；推送失败时本地提交保留
+  save [-m MESSAGE]          生成页面（index.html、.publish.html），再把数据目录的改动提交进本地 git 仓
 
 log 的类型（JSON 字段）:
   practice  skill(listening|reading|writing|speaking) minutes title
@@ -544,7 +544,7 @@ def git(*a, timeout=60):
     return subprocess.run(["git", "-C", str(DATA), *a], capture_output=True, text=True, timeout=timeout)
 
 
-def init(remote):
+def init():
     DATA.mkdir(parents=True, exist_ok=True)
     made = []
     for name, body in [("profile.md", PROFILE_TEMPLATE), ("log.jsonl", ""),
@@ -561,10 +561,7 @@ def init(remote):
     if not (DATA / ".git").exists():
         need(git("init", "-b", "main").returncode == 0, "git init 失败")
         made.append(".git")
-    if remote:
-        git("remote", "remove", "origin")
-        need(git("remote", "add", "origin", remote).returncode == 0, "设置 origin 失败")
-    return {"data": str(DATA), "created": made, "remote": git("remote", "get-url", "origin").stdout.strip() or None}
+    return {"data": str(DATA), "created": made}
 
 
 def describe_staged():
@@ -622,31 +619,19 @@ def describe_staged():
     return subject + ("\n\n" + "\n".join(body) if body else "")
 
 
-def backup(msg):
+def commit(msg):
     need((DATA / ".git").exists(), "数据目录还不是 git 仓：先运行 init")
     git("add", "-A")
     committed = git("diff", "--cached", "--quiet").returncode != 0
     if committed:
         r = git("commit", "-m", msg or describe_staged())
         need(r.returncode == 0, "提交失败：" + (r.stderr or r.stdout)[-300:])
-    if not git("remote", "get-url", "origin").stdout.strip():
-        return {"committed": committed, "push": "no-remote"}
-    try:
-        r = git("push", "-u", "origin", "HEAD", timeout=90)
-        push = "pushed" if r.returncode == 0 else "failed"
-        err = None if r.returncode == 0 else (r.stderr or r.stdout)[-300:]
-    except subprocess.TimeoutExpired:
-        push, err = "failed", "push 超时"
-    res = {"committed": committed, "push": push, "head": git("rev-parse", "--short", "HEAD").stdout.strip()}
-    if err:
-        res["error"] = err
-        res["note"] = "本地提交已保留，下次 save 会一起推送"
-    return res
+    return {"committed": committed}
 
 
 def save(msg):
     page = build()  # 先生成页面再提交：页面不入库，但要和这次记录同步
-    return {**page, **backup(msg)}
+    return {**page, **commit(msg)}
 
 
 # ---------- cli ----------
@@ -654,7 +639,7 @@ def save(msg):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    p = sp.add_parser("init"); p.add_argument("--remote")
+    sp.add_parser("init")
     sp.add_parser("status")
     p = sp.add_parser("due"); p.add_argument("--limit", type=int, default=DUE_LIMIT)
     p = sp.add_parser("mark"); p.add_argument("id"); p.add_argument("result", choices=["ok", "fail"])
@@ -672,7 +657,7 @@ def main():
     a = ap.parse_args()
     try:
         if a.cmd == "init":
-            out({"ok": True, **init(a.remote)})
+            out({"ok": True, **init()})
         read_profile()  # 其余子命令都要求已 init
         if a.cmd == "status":
             out({"ok": True, **status()})

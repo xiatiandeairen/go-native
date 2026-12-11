@@ -37,7 +37,7 @@ gn.py      事实（status）、带校验的记录（log/phrase/scene/mark/merge
 
 护栏（写死）：读写数据只经 gn.py；下课前 `gn.py save`；改写只交给学习者本人；只评内容和表达、不评发音。
 
-## 数据（`$XDG_DATA_HOME/go-native/`，独立 git 仓）
+## 数据（`$XDG_DATA_HOME/go-native/`，本地 git 仓）
 
 | 文件 | 唯一负责 |
 | --- | --- |
@@ -63,7 +63,6 @@ gn.py      事实（status）、带校验的记录（log/phrase/scene/mark/merge
 | --- | --- |
 | 音频下载失败或没有 afplay | 当天改练阅读，一句话说明 |
 | Artifact 服务连不上 | 收尾提一句；记录已由 save 保存 |
-| 推送失败 | 本地提交保留，下次 save 一起推 |
 | 反例：EF SET 已稳定 C1 但写作仍 B1 | 讲解切英文后写作反馈可能吃力；学习者提出时再加手动指定讲解语言，默认不加 |
 
 ## 验证

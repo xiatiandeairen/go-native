@@ -86,12 +86,12 @@ class GnTest(unittest.TestCase):
         self.run_ok("phrase", "add", "--better", "offload work", today="2026-12-07")
         self.assertEqual(self.run_ok("status", today="2026-12-09")["week"]["new_phrases"], ["offload work"])
 
-    def test_save_builds_page_then_commits_without_remote(self):
+    def test_save_builds_page_then_commits(self):
         self.log({"type": "assess", "skill": "writing", "cefr": "B1", "by": "claude"})
         res = self.run_ok("save")
         self.assertTrue(Path(res["index"]).exists())
         self.assertTrue(res["committed"])
-        self.assertEqual(res["push"], "no-remote")
+        self.assertNotIn("push", res)
         self.assertIn("下一档", Path(res["index"]).read_text())
 
     def test_audio_returns_cached_clip_without_download(self):
