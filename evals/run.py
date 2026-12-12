@@ -50,7 +50,7 @@ def run(out,ref,sc):
             sid=json.loads((d/f"turn{i}.json").read_text()).get("session_id"); continue
         cmd=["claude","-p","--output-format","json","--append-system-prompt-file",str(sp),"--add-dir",str(sp.parent.parent),"--allowedTools",*ALLOWED,*sc.get("tools",[])]+(["--disallowedTools",*sc["deny"]] if sc.get("deny") else [])
         if sid: cmd[2:2]=["--resume",sid]
-        r=subprocess.run(cmd,cwd=sc["cwd"],input=msg,capture_output=True,text=True,timeout=900,env=env)
+        r=subprocess.run(cmd,cwd=os.path.expanduser(sc["cwd"]),input=msg,capture_output=True,text=True,timeout=900,env=env)
         try: j=json.loads(r.stdout)
         except Exception: j={"result":f"[exit {r.returncode}] {r.stdout[-2000:]} {r.stderr[-2000:]}"}
         (d/f"turn{i}.json").write_text(json.dumps(j,ensure_ascii=False)); (d/f"turn{i}.md").write_text(j.get("result",""))
