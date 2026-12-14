@@ -15,7 +15,7 @@ fixes for the English you write at work, and progress you can see on two lines: 
 
 English · [简体中文](README.zh-CN.md)
 
-[Quick start](#quick-start) · [Usage](#usage) · [How it works](#how-it-works) · [Design notes](docs/design.md)
+[Quick start](#quick-start) · [Usage](#usage) · [How it works](#how-it-works)
 
 </div>
 
@@ -153,8 +153,6 @@ flowchart LR
 - The model is the brain: it decides what to practise, how hard, which language to explain in, and whether a scene is passed. `gn.py` only supplies facts (`status`, `due`), validated writes (`log`, `phrase`, `scene`, `mark`) and media (`segment`, `audio`), so the data stays consistent.
 - Current band, next target, passed scenes and weekly stats are computed from the log each time, not stored separately.
 - In Claude, where the Artifact tool is available, the review page can be published as a private artifact so you can review phrases and dictate answers on your phone; results are merged into the data directory at the start of the next lesson. Codex uses the local `index.html` instead.
-
-Rejected alternatives and the reasons are in [docs/design.md](docs/design.md) (Chinese).
 
 ## What it runs
 
